@@ -1,6 +1,6 @@
 import { NavLink, Route, Routes } from "react-router-dom";
 import {
-  BookOpen, Compass, Crown, ScrollText, Shield, Sparkles, BarChart3,
+  BookOpen, Compass, Crown, ScrollText, Sparkles, BarChart3,
   Map, Users, FlaskConical, BrainCircuit, Trophy, Network,
 } from "lucide-react";
 import { catalogLabels } from "@skyrim/shared";
