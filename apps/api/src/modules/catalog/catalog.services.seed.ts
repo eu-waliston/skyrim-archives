@@ -58,7 +58,7 @@ export const achievementSeed: CatalogEntry[] = [
     ["solstheim-explorer","Solstheim Explorer","Explorador de Solstheim","Discover 30 locations on the island of Solstheim."],
   ].map(([slug,name,namePt,description])=>({
     type:"achievements" as const,slug,name,namePt,summary:description,description,category:"Steam Achievement",
-    expansion:slug==="awakened"?"dawnguard":slug==="solstheim-explorer"?"dragonborn":"base",
+    expansion:(slug==="awakened"?"dawnguard":slug==="solstheim-explorer"?"dragonborn":"base") as CatalogEntry["expansion"],
     status:"review" as const,tags:["achievement"],sources:[{title:"Skyrim Special Edition achievements",url:"https://steamcommunity.com/achievements/489830"}],
     relations:[],details:{platform:"Steam / Xbox achievement",requiresInGameCondition:true}
   })),
