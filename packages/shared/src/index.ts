@@ -62,6 +62,8 @@ export const catalogImportSchema = z.object({
   entries: z.array(catalogEntrySchema).min(1).max(1000),
 });
 
+export type CatalogEntry = z.infer<typeof catalogEntrySchema>;
+
 export const perkDetailsSchema = z.object({
   skill: z.string().min(1),
   skillLevel: z.number().min(0).max(100),
