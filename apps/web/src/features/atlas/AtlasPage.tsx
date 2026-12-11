@@ -11,6 +11,8 @@ export function AtlasPage() {
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
   const [region, setRegion] = useState("Todas as regiões");
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("Todas as categorias");
+  const [expansion, setExpansion] = useState("all");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -19,17 +21,22 @@ export function AtlasPage() {
       .catch((reason: Error) => setError(reason.message));
   }, []);
 
+  const categoryOptions = useMemo(() => ["Todas as categorias", ...new Set(locations.map((item) => item.category))], [locations]);
   const visible = useMemo(() => locations.filter((item) => item.coordinates
     && (region === "Todas as regiões" || item.region === region)
-    && (!search || (item.name + " " + item.namePt).toLowerCase().includes(search.toLowerCase()))), [locations, region, search]);
+    && (category === "Todas as categorias" || item.category === category)
+    && (expansion === "all" || item.expansion === expansion)
+    && (!search || (item.name + " " + item.namePt).toLowerCase().includes(search.toLowerCase()))), [locations, region, category, expansion, search]);
 
   return (
     <main className="page-wrap atlas-page">
       <div className="page-kicker">ATLAS GEOGRÁFICO · SKYRIM & SOLSTHEIM</div>
-      <div className="page-title-row"><div><span className="eyebrow">CARTOGRAFIA</span><h1>Atlas de Tamriel</h1><p>Encontre cidades, assentamentos e lugares marcantes da província.</p></div><span className="catalog-total"><MapPin size={14}/> {visible.length} MARCADORES</span></div>
+      <div className="page-title-row"><div><span className="eyebrow">CARTOGRAFIA</span><h1>Atlas de Tamriel</h1><p>Filtre cidades, ruínas, assentamentos e áreas especiais por região, categoria e expansão.</p></div><span className="catalog-total"><MapPin size={14}/> {visible.length} MARCADORES</span></div>
       <div className="atlas-toolbar">
         <label className="search-field"><Search size={17}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Localizar uma cidade..." /></label>
         <label className="select-field"><Layers3 size={15}/><select value={region} onChange={(event) => setRegion(event.target.value)}>{regionOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label className="select-field"><Layers3 size={15}/><select value={category} onChange={(event) => setCategory(event.target.value)}>{categoryOptions.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label className="select-field"><Layers3 size={15}/><select value={expansion} onChange={(event) => setExpansion(event.target.value)}><option value="all">Todas as expansões</option><option value="base">Jogo-base</option><option value="dawnguard">Dawnguard</option><option value="hearthfire">Hearthfire</option><option value="dragonborn">Dragonborn</option></select></label>
       </div>
       {error && <div className="inline-error">{error}</div>}
       <div className="atlas-layout">

@@ -1,6 +1,7 @@
 import type { CatalogEntry } from "@skyrim/shared";
 import { catalogSeed } from "./catalog.seed.js";
 import { hearthfireSeed } from "./catalog.expansions.js";
+import { advancedCatalogSeed } from "./catalog.advanced.seed.js";
 
 const relationMap: Record<string, CatalogEntry["relations"]> = {
   "locations:whiterun-city": [{type:"holds",slug:"whiterun"},{type:"factions",slug:"companions"}],
@@ -11,10 +12,21 @@ const relationMap: Record<string, CatalogEntry["relations"]> = {
   "locations:fort-dawnguard": [{type:"factions",slug:"dawnguard"},{type:"quests",slug:"awakening"}],
   "locations:castle-volkihar": [{type:"factions",slug:"volkihar-clan"},{type:"characters",slug:"serana"}],
   "locations:temple-of-miraak": [{type:"characters",slug:"miraak"},{type:"quests",slug:"the-temple-of-miraak"}],
+  "locations:lakeview-manor": [{type:"holds",slug:"falkreath"}],
+  "locations:windstad-manor": [{type:"holds",slug:"hjaalmarch"}],
+  "locations:heljarchen-hall": [{type:"holds",slug:"the-pale"}],
   "characters:dragonborn": [{type:"quests",slug:"unbound"},{type:"characters",slug:"alduin"},{type:"shouts",slug:"unrelenting-force"}],
   "characters:alduin": [{type:"quests",slug:"dragonslayer"},{type:"lore",slug:"dragon-war"}],
   "characters:serana": [{type:"factions",slug:"volkihar-clan"},{type:"quests",slug:"awakening"},{type:"locations",slug:"castle-volkihar"}],
   "characters:miraak": [{type:"quests",slug:"at-the-summit-of-apocrypha"},{type:"deities",slug:"hermaeus-mora-deity"}],
+  "characters:lydia": [{type:"locations",slug:"whiterun-city"}],
+  "characters:faendal": [{type:"locations",slug:"riverwood"}],
+  "characters:aela-the-huntress": [{type:"factions",slug:"companions"},{type:"locations",slug:"whiterun-city"}],
+  "characters:arcadia": [{type:"locations",slug:"whiterun-city"},{type:"skills",slug:"alchemy"}],
+  "characters:lami": [{type:"locations",slug:"morthal"},{type:"skills",slug:"alchemy"}],
+  "characters:tolfdir": [{type:"locations",slug:"college-of-winterhold"},{type:"skills",slug:"alteration"}],
+  "characters:belethor": [{type:"locations",slug:"whiterun-city"}],
+  "characters:eorlund-gray-mane": [{type:"factions",slug:"companions"},{type:"locations",slug:"whiterun-city"}],
   "factions:companions": [{type:"locations",slug:"whiterun-city"},{type:"quests",slug:"take-up-arms"}],
   "factions:thieves-guild": [{type:"locations",slug:"riften"}],
   "factions:dawnguard": [{type:"locations",slug:"fort-dawnguard"},{type:"characters",slug:"serana"}],
@@ -30,9 +42,60 @@ const relationMap: Record<string, CatalogEntry["relations"]> = {
   "items:black-book-waking-dreams": [{type:"deities",slug:"hermaeus-mora-deity"},{type:"characters",slug:"miraak"}],
   "artifacts:oghma-infinium": [{type:"deities",slug:"hermaeus-mora-deity"}],
   "collectibles:black-books": [{type:"deities",slug:"hermaeus-mora-deity"},{type:"locations",slug:"temple-of-miraak"}],
+  "followers:lydia": [{type:"characters",slug:"lydia"},{type:"locations",slug:"whiterun-city"}],
+  "followers:faendal": [{type:"characters",slug:"faendal"},{type:"locations",slug:"riverwood"}],
+  "followers:aela-the-huntress": [{type:"characters",slug:"aela-the-huntress"},{type:"factions",slug:"companions"}],
+  "followers:serana-follower": [{type:"characters",slug:"serana"},{type:"factions",slug:"dawnguard"}],
+  "followers:cicero": [{type:"characters",slug:"cicero"},{type:"factions",slug:"dark-brotherhood"}],
+  "trainers:arcadia-trainer": [{type:"characters",slug:"arcadia"},{type:"skills",slug:"alchemy"}],
+  "trainers:lami-trainer": [{type:"characters",slug:"lami"},{type:"skills",slug:"alchemy"}],
+  "trainers:tolfdir-trainer": [{type:"characters",slug:"tolfdir"},{type:"skills",slug:"alteration"}],
+  "trainers:faendal-trainer": [{type:"characters",slug:"faendal"},{type:"skills",slug:"archery"}],
+  "trainers:aela-trainer": [{type:"characters",slug:"aela-the-huntress"},{type:"skills",slug:"archery"}],
+  "merchants:arcadia-merchant": [{type:"characters",slug:"arcadia"},{type:"locations",slug:"whiterun-city"}],
+  "merchants:belethors-general-goods": [{type:"characters",slug:"belethor"},{type:"locations",slug:"whiterun-city"}],
+  "merchants:warmaidens": [{type:"characters",slug:"adrianne-avenicci"},{type:"locations",slug:"whiterun-city"}],
+  "merchants:eorlund-gray-mane": [{type:"characters",slug:"eorlund-gray-mane"},{type:"locations",slug:"whiterun-city"}],
+  "potions:restore-health-recipes": [{type:"ingredients",slug:"blue-mountain-flower"},{type:"ingredients",slug:"wheat"},{type:"ingredients",slug:"blue-dartwing"},{type:"ingredients",slug:"butterfly-wing"}],
+  "potions:fortify-enchanting-recipes": [{type:"ingredients",slug:"snowberries"},{type:"ingredients",slug:"blue-butterfly-wing"},{type:"ingredients",slug:"hagraven-claw"}],
+  "potions:fortify-smithing-recipes": [{type:"ingredients",slug:"blisterwort"},{type:"ingredients",slug:"glowing-mushroom"}],
+  "shrines:akatosh-shrine": [{type:"deities",slug:"akatosh"}],
+  "shrines:arkay-shrine": [{type:"deities",slug:"arkay"}],
+  "shrines:dibella-shrine": [{type:"deities",slug:"dibella"}],
+  "shrines:julianos-shrine": [{type:"deities",slug:"julianos"}],
+  "shrines:kynareth-shrine": [{type:"deities",slug:"kynareth"}],
+  "shrines:mara-shrine": [{type:"deities",slug:"mara"}],
+  "shrines:stendarr-shrine": [{type:"deities",slug:"stendarr"}],
+  "shrines:talos-shrine": [{type:"deities",slug:"talos"}],
+  "shrines:zenithar-shrine": [{type:"deities",slug:"zenithar"}],
+  "flora:mountain-flower-blue": [{type:"ingredients",slug:"blue-mountain-flower"}],
+  "flora:nirnroot-flora": [{type:"ingredients",slug:"nirnroot"}],
+  "flora:deathbell-flora": [{type:"ingredients",slug:"deathbell"}],
+  "flora:snowberries-flora": [{type:"ingredients",slug:"snowberries"}],
+  "flora:lavender-flora": [{type:"ingredients",slug:"lavender"}],
+  "dragonPriests:hevnoraak": [{type:"locations",slug:"valthume"}],
+  "dragonPriests:krosis": [{type:"locations",slug:"shearpoint"}],
+  "dragonPriests:morokei": [{type:"locations",slug:"labyrinthian"}],
+  "dragonPriests:nahkriin": [{type:"locations",slug:"skuldafn"}],
+  "dragonPriests:otar": [{type:"locations",slug:"ragnvald"}],
+  "dragonPriests:rahgot": [{type:"locations",slug:"forelhost"}],
+  "dragonPriests:vokun": [{type:"locations",slug:"high-gate-ruins"}],
+  "dragonPriests:volsung": [{type:"locations",slug:"volskygge"}],
+  "dragonPriests:ahzidal": [{type:"locations",slug:"kolbjorn-barrow"}],
+  "dragonPriests:dukaan": [{type:"locations",slug:"white-ridge-barrow"}],
+  "dragonPriests:zahkriisos": [{type:"locations",slug:"bloodskal-barrow"}],
 };
 
-export const curatedCatalogSeed: CatalogEntry[] = [...catalogSeed, ...hearthfireSeed].map((entry) => ({
-  ...entry,
-  relations: [...(entry.relations ?? []), ...(relationMap[entry.type + ":" + entry.slug] ?? [])],
-}));
+const seedEntries = [...catalogSeed, ...hearthfireSeed, ...advancedCatalogSeed];
+const skillSlugs = new Set(seedEntries.filter((entry) => entry.type === "skills").map((entry) => entry.slug));
+
+export const curatedCatalogSeed: CatalogEntry[] = seedEntries.map((entry) => {
+  const mapped = relationMap[entry.type + ":" + entry.slug] ?? [];
+  const skill = entry.type === "perks" ? String(entry.details.skill ?? "") : "";
+  const skillSlug = skill.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const skillRelation = skill && skillSlugs.has(skillSlug) ? [{ type: "skills" as const, slug: skillSlug }] : [];
+  return {
+    ...entry,
+    relations: [...(entry.relations ?? []), ...mapped, ...skillRelation],
+  };
+});
