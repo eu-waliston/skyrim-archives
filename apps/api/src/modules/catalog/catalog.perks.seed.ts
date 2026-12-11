@@ -50,6 +50,7 @@ const rows: PerkRow[] = [
   ["arcane-blacksmith","Arcane Blacksmith","Ferreiro Arcano","Smithing",60,"Permite aprimorar armas e armaduras mágicas.",["steel-smithing"],[]],
   ["dwarven-smithing","Dwarven Smithing","Ferraria Dwemer","Smithing",30,"Permite criar armaduras e armas dwemer aprimoradas.",["steel-smithing"],[]],
   ["elven-smithing","Elven Smithing","Ferraria Élfica","Smithing",30,"Permite criar armaduras e armas élficas aprimoradas.",["steel-smithing"],[]],
+  ["ebony-smithing","Ebony Smithing","Ferraria de Ébano","Smithing",80,"Permite criar armaduras e armas de ébano.",["steel-smithing"],[]],
   ["dragon-armor","Dragon Armor","Armadura de Dragão","Smithing",100,"Permite criar armaduras de dragão.",["ebony-smithing"],[]],
   ["stealth-1","Stealth (1/5)","Furtividade (1/5)","Sneak",0,"Fica 20% mais difícil detectar o personagem enquanto está furtivo.",[],[]],
   ["backstab","Backstab","Ataque pelas Costas","Sneak",30,"Ataques furtivos com armas de uma mão causam seis vezes o dano normal.",["stealth-1"],[]],
