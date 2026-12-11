@@ -13,6 +13,7 @@ const uesp = (section: string) => ({
 });
 const make = (type: CatalogType, rows: Row[]): CatalogEntry[] => rows.map((row) => ({
   ...row,
+  details: row.details ?? {},
   type,
   expansion: row.expansion ?? "base",
   status: "review" as const,
