@@ -1,5 +1,5 @@
 import { NavLink, Route, Routes } from "react-router-dom";
-import { BookOpen, Compass, Crown, ScrollText, Shield, Sparkles, Swords, BarChart3, Map, Users } from "lucide-react";
+import { BookOpen, Compass, Crown, ScrollText, Shield, Sparkles, BarChart3, Map, Users } from "lucide-react";
 import { catalogLabels } from "@skyrim/shared";
 import { CatalogPage, EntryPage } from "./features/catalog/CatalogPage";
 import { AtlasPage } from "./features/atlas/AtlasPage";
