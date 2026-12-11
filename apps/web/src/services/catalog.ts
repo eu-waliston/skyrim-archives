@@ -8,6 +8,8 @@ type ApiListResponse = {
 };
 type ApiEntryResponse = { data: CatalogEntry; meta?: { source?: string } };
 type CoverageRow = { type: CatalogType; total: number; verified: number; review: number; draft: number; completion: number };
+type IntegrityReport = { records: number; danglingRelations: Array<{source:string;target:string}>; danglingCount: number; sourceCoverage: number };
+type ImportPreview = { accepted: number; duplicates: string[]; danglingRelations: Array<{source:string;target:string}>; preview: CatalogEntry[] };
 
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(API_BASE + path, { signal });
@@ -38,12 +40,31 @@ export function getCoverage() {
   return request<{ data: CoverageRow[]; meta: { total: number; verified: number; source: string } }>("/api/admin/coverage");
 }
 
+export function getIntegrity() {
+  return request<{ data: IntegrityReport }>("/api/admin/integrity");
+}
+
 export function previewImport(key: string, payload: unknown) {
-  return adminRequest<{ data: { accepted: number; duplicates: string[]; preview: CatalogEntry[] } }>("/api/admin/import/preview", key, payload);
+  return adminRequest<{ data: ImportPreview }>("/api/admin/import/preview", key, payload);
 }
 
 export function applyImport(key: string, payload: unknown) {
   return adminRequest<{ data: { imported: number; inserted: number; updated: number } }>("/api/admin/import", key, payload);
 }
 
-export type { CoverageRow, ApiListResponse };
+export type { CoverageRow, ApiListResponse, IntegrityReport, ImportPreview };
+
+export type GraphNode = {
+  id: string;
+  type: CatalogType;
+  slug: string;
+  name: string;
+  originalName: string;
+  category: string;
+  summary: string;
+};
+export type GraphEdge = { id: string; source: string; target: string; label?: string };
+
+export function getKnowledgeGraph() {
+  return request<{ data: { nodes: GraphNode[]; edges: GraphEdge[] }; meta: { nodeCount: number; edgeCount: number } }>("/api/catalog/graph");
+}

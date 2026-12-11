@@ -1,11 +1,33 @@
 import { Router } from "express";
 import mongoose from "mongoose";
-import { catalogImportSchema, catalogTypes } from "@skyrim/shared";
+import { catalogImportSchema, catalogTypes, type CatalogEntry } from "@skyrim/shared";
 import { CatalogEntryModel } from "../catalog/catalog.model.js";
 import { curatedCatalogSeed } from "../catalog/catalog.relations.js";
 import { requireAdminKey } from "./require-admin-key.js";
 
 export const adminRoutes = Router();
+
+async function findDanglingRelations(entries: CatalogEntry[]) {
+  const known = new Set([
+    ...curatedCatalogSeed.map((entry) => entry.type + ":" + entry.slug),
+    ...entries.map((entry) => entry.type + ":" + entry.slug),
+  ]);
+  const candidates = entries.flatMap((entry) => entry.relations
+    .map((relation) => ({ type: relation.type, slug: relation.slug, key: relation.type + ":" + relation.slug }))
+    .filter((relation) => !known.has(relation.key)));
+  if (candidates.length && mongoose.connection.readyState === 1) {
+    const existing = await CatalogEntryModel.find({
+      $or: candidates.map(({type,slug}) => ({type,slug})),
+    }).select({type:1,slug:1}).lean();
+    existing.forEach((entry: any) => known.add(entry.type + ":" + entry.slug));
+  }
+  return entries.flatMap((entry) => entry.relations
+    .filter((relation) => !known.has(relation.type + ":" + relation.slug))
+    .map((relation) => ({
+      source: entry.type + ":" + entry.slug,
+      target: relation.type + ":" + relation.slug,
+    })));
+}
 
 adminRoutes.get("/coverage", async (_req, res, next) => {
   try {
@@ -35,17 +57,55 @@ adminRoutes.get("/coverage", async (_req, res, next) => {
   } catch (error) { next(error); }
 });
 
-adminRoutes.post("/import/preview", requireAdminKey, (req, res) => {
-  const parsed = catalogImportSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: { message: "Arquivo inválido.", issues: parsed.error.issues } });
-  const seen = new Set<string>();
-  const duplicates = parsed.data.entries.filter((entry) => {
-    const key = entry.type + ":" + entry.slug;
-    if (seen.has(key)) return true;
-    seen.add(key);
-    return false;
-  });
-  res.json({ data: { accepted: parsed.data.entries.length - duplicates.length, duplicates: duplicates.map((entry) => entry.type + ":" + entry.slug), preview: parsed.data.entries.slice(0, 10) } });
+adminRoutes.get("/integrity", async (_req, res, next) => {
+  try {
+    const persisted = mongoose.connection.readyState === 1
+      ? await CatalogEntryModel.find({}).lean()
+      : [];
+    const merged = new Map<string, any>();
+    curatedCatalogSeed.forEach((entry) => merged.set(entry.type + ":" + entry.slug, entry));
+    persisted.forEach((entry: any) => merged.set(entry.type + ":" + entry.slug, entry));
+    const known = new Set(merged.keys());
+    const dangling = [...merged.values()].flatMap((entry: any) =>
+      (entry.relations ?? [])
+        .filter((relation: any) => !known.has(relation.type + ":" + relation.slug))
+        .map((relation: any) => ({
+          source: entry.type + ":" + entry.slug,
+          target: relation.type + ":" + relation.slug,
+        })),
+    );
+    res.json({
+      data: {
+        records: merged.size,
+        danglingRelations: dangling,
+        danglingCount: dangling.length,
+        sourceCoverage: [...merged.values()].filter((entry: any) => (entry.sources ?? []).length > 0).length,
+      },
+    });
+  } catch (error) { next(error); }
+});
+
+adminRoutes.post("/import/preview", requireAdminKey, async (req, res, next) => {
+  try {
+    const parsed = catalogImportSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: { message: "Arquivo inválido.", issues: parsed.error.issues } });
+    const seen = new Set<string>();
+    const duplicates = parsed.data.entries.filter((entry) => {
+      const key = entry.type + ":" + entry.slug;
+      if (seen.has(key)) return true;
+      seen.add(key);
+      return false;
+    });
+    const danglingRelations = await findDanglingRelations(parsed.data.entries);
+    res.json({
+      data: {
+        accepted: parsed.data.entries.length - duplicates.length,
+        duplicates: duplicates.map((entry) => entry.type + ":" + entry.slug),
+        danglingRelations,
+        preview: parsed.data.entries.slice(0, 10),
+      },
+    });
+  } catch (error) { next(error); }
 });
 
 adminRoutes.post("/import", requireAdminKey, async (req, res, next) => {
@@ -53,6 +113,10 @@ adminRoutes.post("/import", requireAdminKey, async (req, res, next) => {
     if (mongoose.connection.readyState !== 1) return res.status(503).json({ error: { message: "MongoDB precisa estar conectado para importar registros." } });
     const parsed = catalogImportSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: { message: "Arquivo inválido.", issues: parsed.error.issues } });
+    const danglingRelations = await findDanglingRelations(parsed.data.entries);
+    if (danglingRelations.length) {
+      return res.status(400).json({ error: { message: "Importação bloqueada: existem relações sem destino.", danglingRelations } });
+    }
     const operations = parsed.data.entries.map((entry) => ({
       updateOne: {
         filter: { type: entry.type, slug: entry.slug },

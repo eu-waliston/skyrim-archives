@@ -14,6 +14,40 @@ catalogRoutes.get("/types", (_req, res) => {
   res.json({ data: Object.entries(counts).map(([type, count]) => ({ type, count })) });
 });
 
+
+catalogRoutes.get("/graph", async (_req, res, next) => {
+  try {
+    const graphTypes = ["characters", "locations", "quests", "factions", "lore", "deities", "books", "items", "artifacts", "shouts"];
+    const seedEntries = curatedCatalogSeed.filter((entry) => graphTypes.includes(entry.type));
+    const persistedEntries = mongoose.connection.readyState === 1
+      ? await CatalogEntryModel.find({ type: { $in: graphTypes } }).lean()
+      : [];
+    const byId = new Map<string, any>();
+    seedEntries.forEach((entry) => byId.set(entry.type + ":" + entry.slug, entry));
+    persistedEntries.forEach((entry: any) => byId.set(entry.type + ":" + entry.slug, entry));
+    const entries = [...byId.values()];
+    const ids = new Set(entries.map((entry: any) => entry.type + ":" + entry.slug));
+    const nodes = entries.map((entry: any) => ({
+      id: entry.type + ":" + entry.slug,
+      type: entry.type,
+      slug: entry.slug,
+      name: entry.namePt || entry.name,
+      originalName: entry.name,
+      category: entry.category,
+      summary: entry.summary,
+    }));
+    const edges = entries.flatMap((entry: any) => (entry.relations ?? [])
+      .map((relation: any) => ({
+        id: entry.type + ":" + entry.slug + "->" + relation.type + ":" + relation.slug,
+        source: entry.type + ":" + entry.slug,
+        target: relation.type + ":" + relation.slug,
+        label: relation.label,
+      }))
+      .filter((edge: any) => ids.has(edge.target)));
+    res.json({ data: { nodes, edges }, meta: { nodeCount: nodes.length, edgeCount: edges.length } });
+  } catch (error) { next(error); }
+});
+
 catalogRoutes.get("/:type/:slug", async (req, res, next) => {
   try {
     const parsedType = catalogTypeSchema.safeParse(req.params.type);
