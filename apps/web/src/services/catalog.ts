@@ -1,6 +1,6 @@
 import type { CatalogEntry, CatalogType } from "@skyrim/shared";
 
-const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3333";
+const API_BASE = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://localhost:3333" : "");
 
 type ApiListResponse = {
   data: CatalogEntry[];

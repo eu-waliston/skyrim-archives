@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/[...path].ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/catalogo/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/atlas",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/build-planner",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/laboratorio/alquimia",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/jornada",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/grafo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/curadoria",
+      "destination": "/index.html"
+    }
+  ]
+}
