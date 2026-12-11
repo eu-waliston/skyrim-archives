@@ -1,6 +1,7 @@
 import type { CatalogEntry, CatalogType } from "@skyrim/shared";
 
-type Row = Omit<CatalogEntry, "type" | "sources" | "status" | "tags" | "relations" | "expansion"> & {
+type Row = Omit<CatalogEntry, "type" | "sources" | "status" | "tags" | "relations" | "expansion" | "details"> & {
+  details?: CatalogEntry["details"];
   expansion?: CatalogEntry["expansion"];
   tags?: string[];
   relations?: CatalogEntry["relations"];
