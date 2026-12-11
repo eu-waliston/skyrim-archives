@@ -1,15 +1,16 @@
 {
   "name": "skyrim-archives",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "concurrently -n web,api -c cyan,green \"npm run dev -w @skyrim/web\" \"npm run dev -w @skyrim/api\"",
+    "dev": "npm run build -w @skyrim/shared && concurrently -n web,api -c cyan,green \"npm run dev -w @skyrim/web\" \"npm run dev -w @skyrim/api\"",
     "build": "npm run build -w @skyrim/shared && npm run build -w @skyrim/api && npm run build -w @skyrim/web",
-    "typecheck": "npm run typecheck -w @skyrim/shared && npm run typecheck -w @skyrim/api && npm run typecheck -w @skyrim/web",
+    "typecheck": "npm run build -w @skyrim/shared && npm run typecheck -w @skyrim/shared && npm run typecheck -w @skyrim/api && npm run typecheck -w @skyrim/web",
     "lint": "npm run lint -w @skyrim/web",
     "db:up": "docker compose up -d mongodb",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:seed": "npm run build -w @skyrim/shared && npm run db:seed -w @skyrim/api"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
